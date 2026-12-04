@@ -37,7 +37,7 @@
     "fonts": "python3 scripts/subset_fonts.py",
     "srt": "tsx scripts/export_srt.ts",
     "motion": "tsx scripts/check_motion.ts",
-    "render": "remotion render NightHunter out/master.mp4 --codec=h264 --crf=19 --x264-preset=slow --audio-bitrate=192k",
+    "render": "remotion render NightHunter out/master.mp4 --codec=h264 --crf=19 --x264-preset=slow --color-space=bt709 --audio-bitrate=192k",
     "thumbnail": "remotion still Thumbnail renders/thumbnail.png",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",

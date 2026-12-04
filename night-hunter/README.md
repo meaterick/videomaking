@@ -58,7 +58,7 @@ Claude Code **Remotion 스킬/플러그인**, Remotion 4(`@remotion/three`, `@re
 ```bash
 npm install
 npm run dev        # Remotion Studio 미리보기 (NightHunter, Thumbnail, Debug)
-npm run render     # out/master.mp4
+npm run render     # out/master.mp4 (BT.709 색공간으로 렌더 → renders/night-hunter.mp4 로 복사)
 npm run thumbnail  # renders/thumbnail.png
 npm run srt        # subtitles/night-hunter.ko.srt
 npm run motion     # 발 미끄러짐·IK 오차 검사
