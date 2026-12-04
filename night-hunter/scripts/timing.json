@@ -1,0 +1,502 @@
+{
+ "duration": 83,
+ "ev": {
+  "titleIn": 0.8,
+  "titleOut": 5.4,
+  "extFade": 8.7,
+  "irOn": 9.1,
+  "bedDoorOpen": 9.5,
+  "peek": 10.25,
+  "lookL": 11.5,
+  "lookR": 12.2,
+  "exit": 12.9,
+  "sneak": 18,
+  "lego": 24.1,
+  "snoreStop": 24.7,
+  "footDown": 29.8,
+  "snoreResume": 29.9,
+  "relief": 30.2,
+  "onward": 31,
+  "arrive": 32.6,
+  "noteLook": 35.6,
+  "noteFlip": 36.6,
+  "handle": 37.4,
+  "open1": 37.8,
+  "stepIn1": 38.5,
+  "slowBlink": 46.6,
+  "beep": 48.8,
+  "flinch": 49,
+  "close1": 49.5,
+  "open2": 51.9,
+  "leanIn": 52.6,
+  "salad": 56.9,
+  "grab": 58.7,
+  "turn": 59.7,
+  "bite": 60.7,
+  "freeze": 64.4,
+  "eyesToCam": 64.6,
+  "headToCam": 64.9,
+  "zoom": 66.3,
+  "offer": 69,
+  "fadeOut": 73.4,
+  "noteFall": 76.2,
+  "endFade": 78.5,
+  "card": 79.5
+ },
+ "shots": [
+  {
+   "id": "exterior",
+   "start": 0,
+   "end": 9.1
+  },
+  {
+   "id": "irDoor",
+   "start": 9.1,
+   "end": 15.2
+  },
+  {
+   "id": "noteInsert",
+   "start": 15.2,
+   "end": 17.9
+  },
+  {
+   "id": "sneakSide",
+   "start": 17.9,
+   "end": 23.5
+  },
+  {
+   "id": "legoInsert",
+   "start": 23.5,
+   "end": 24.5
+  },
+  {
+   "id": "screamFace",
+   "start": 24.5,
+   "end": 28.6
+  },
+  {
+   "id": "bedroomDoor",
+   "start": 28.6,
+   "end": 30.2
+  },
+  {
+   "id": "reliefSide",
+   "start": 30.2,
+   "end": 32.6
+  },
+  {
+   "id": "kitchenWide",
+   "start": 32.6,
+   "end": 35.6
+  },
+  {
+   "id": "noteFlip",
+   "start": 35.6,
+   "end": 37.6
+  },
+  {
+   "id": "fridgePov",
+   "start": 37.6,
+   "end": 43.9
+  },
+  {
+   "id": "fridgeSide",
+   "start": 43.9,
+   "end": 50
+  },
+  {
+   "id": "ponder",
+   "start": 50,
+   "end": 51.8
+  },
+  {
+   "id": "fridgePov2",
+   "start": 51.8,
+   "end": 56.6
+  },
+  {
+   "id": "grabInsert",
+   "start": 56.6,
+   "end": 59.7
+  },
+  {
+   "id": "eatSide",
+   "start": 59.7,
+   "end": 63.4
+  },
+  {
+   "id": "hiddenCam",
+   "start": 63.4,
+   "end": 74.2
+  },
+  {
+   "id": "black",
+   "start": 74.2,
+   "end": 74.4
+  },
+  {
+   "id": "noteEnd",
+   "start": 74.4,
+   "end": 79.3
+  },
+  {
+   "id": "endCard",
+   "start": 79.3,
+   "end": 83
+  }
+ ],
+ "steps": [
+  {
+   "t": 13.4,
+   "lift": 0.12,
+   "side": "R",
+   "hover": false,
+   "x": -3.58,
+   "z": -2.62
+  },
+  {
+   "t": 14.05,
+   "lift": 0.12,
+   "side": "L",
+   "hover": false,
+   "x": -3.4,
+   "z": -2.22
+  },
+  {
+   "t": 14.7,
+   "lift": 0.12,
+   "side": "R",
+   "hover": false,
+   "x": -3.42,
+   "z": -1.84
+  },
+  {
+   "t": 15.35,
+   "lift": 0.12,
+   "side": "L",
+   "hover": false,
+   "x": -3.12,
+   "z": -1.71
+  },
+  {
+   "t": 16,
+   "lift": 0.1,
+   "side": "R",
+   "hover": false,
+   "x": -3.12,
+   "z": -1.49
+  },
+  {
+   "t": 18.5,
+   "lift": 0.15,
+   "side": "L",
+   "hover": false,
+   "x": -2.73,
+   "z": -1.71
+  },
+  {
+   "t": 19.3,
+   "lift": 0.15,
+   "side": "R",
+   "hover": false,
+   "x": -2.34,
+   "z": -1.49
+  },
+  {
+   "t": 20.1,
+   "lift": 0.15,
+   "side": "L",
+   "hover": false,
+   "x": -1.9499999999999997,
+   "z": -1.71
+  },
+  {
+   "t": 20.9,
+   "lift": 0.15,
+   "side": "R",
+   "hover": false,
+   "x": -1.5599999999999996,
+   "z": -1.49
+  },
+  {
+   "t": 21.7,
+   "lift": 0.15,
+   "side": "L",
+   "hover": false,
+   "x": -1.1699999999999995,
+   "z": -1.71
+  },
+  {
+   "t": 22.5,
+   "lift": 0.15,
+   "side": "R",
+   "hover": false,
+   "x": -0.7799999999999995,
+   "z": -1.49
+  },
+  {
+   "t": 23.3,
+   "lift": 0.15,
+   "side": "L",
+   "hover": false,
+   "x": -0.38999999999999946,
+   "z": -1.71
+  },
+  {
+   "t": 24.1,
+   "lift": 0.15,
+   "side": "R",
+   "hover": false,
+   "x": 5.551115123125783e-16,
+   "z": -1.49
+  },
+  {
+   "t": 30.35,
+   "lift": 0.3,
+   "side": "R",
+   "hover": true,
+   "x": -0.12,
+   "z": -1.47
+  },
+  {
+   "t": 31.42,
+   "lift": 0.13,
+   "side": "L",
+   "hover": false,
+   "x": 0.3,
+   "z": -1.71
+  },
+  {
+   "t": 32,
+   "lift": 0.13,
+   "side": "R",
+   "hover": false,
+   "x": 0.74,
+   "z": -1.49
+  },
+  {
+   "t": 32.58,
+   "lift": 0.13,
+   "side": "L",
+   "hover": false,
+   "x": 1.18,
+   "z": -1.71
+  },
+  {
+   "t": 33.16,
+   "lift": 0.13,
+   "side": "R",
+   "hover": false,
+   "x": 1.62,
+   "z": -1.49
+  },
+  {
+   "t": 33.74,
+   "lift": 0.12,
+   "side": "L",
+   "hover": false,
+   "x": 2.03,
+   "z": -1.66
+  },
+  {
+   "t": 34.32,
+   "lift": 0.11,
+   "side": "R",
+   "hover": false,
+   "x": 2.4,
+   "z": -1.42
+  },
+  {
+   "t": 34.88,
+   "lift": 0.08,
+   "side": "L",
+   "hover": false,
+   "x": 2.613,
+   "z": -1.247
+  },
+  {
+   "t": 35.38,
+   "lift": 0.06,
+   "side": "R",
+   "hover": false,
+   "x": 2.83,
+   "z": -1.19
+  },
+  {
+   "t": 38.9,
+   "lift": 0.06,
+   "side": "R",
+   "hover": false,
+   "x": 3.17,
+   "z": -1.53
+  },
+  {
+   "t": 39.35,
+   "lift": 0.06,
+   "side": "L",
+   "hover": false,
+   "x": 2.94,
+   "z": -1.49
+  },
+  {
+   "t": 49.81,
+   "lift": 0.05,
+   "side": "L",
+   "hover": false,
+   "x": 2.62,
+   "z": -1.26
+  },
+  {
+   "t": 50.16,
+   "lift": 0.05,
+   "side": "R",
+   "hover": false,
+   "x": 2.83,
+   "z": -1.2
+  },
+  {
+   "t": 52.83,
+   "lift": 0.06,
+   "side": "R",
+   "hover": false,
+   "x": 3.17,
+   "z": -1.53
+  },
+  {
+   "t": 53.23,
+   "lift": 0.06,
+   "side": "L",
+   "hover": false,
+   "x": 2.94,
+   "z": -1.49
+  },
+  {
+   "t": 60.11,
+   "lift": 0.06,
+   "side": "L",
+   "hover": false,
+   "x": 3.06,
+   "z": -1.36
+  },
+  {
+   "t": 60.46,
+   "lift": 0.06,
+   "side": "R",
+   "hover": false,
+   "x": 2.89,
+   "z": -1.5
+  },
+  {
+   "t": 60.81,
+   "lift": 0.06,
+   "side": "L",
+   "hover": false,
+   "x": 3.11,
+   "z": -1.49
+  }
+ ],
+ "lines": [
+  {
+   "id": "n01",
+   "start": 1.6,
+   "duration": 3.22,
+   "text": "새벽 두 시. 도시는 깊은 잠에 빠졌습니다."
+  },
+  {
+   "id": "n02",
+   "start": 5.3,
+   "duration": 4.43,
+   "text": "하지만 바로 이 시간, 조용히 깨어나는 생명체가 있습니다."
+  },
+  {
+   "id": "n03",
+   "start": 10.6,
+   "duration": 1.31,
+   "text": "야행성 인간입니다."
+  },
+  {
+   "id": "n04",
+   "start": 12.8,
+   "duration": 4.6,
+   "text": "여섯 시간 전, 그는 가족들 앞에서 다이어트를 선언했습니다."
+  },
+  {
+   "id": "n05",
+   "start": 18.3,
+   "duration": 4.77,
+   "text": "무리를 깨우지 않으려고, 발끝으로 아주 천천히 움직입니다."
+  },
+  {
+   "id": "n06",
+   "start": 25.2,
+   "duration": 1.43,
+   "text": "위험한 순간입니다."
+  },
+  {
+   "id": "n07",
+   "start": 27.3,
+   "duration": 2.62,
+   "text": "무리가 깨어나면, 사냥은 실패합니다."
+  },
+  {
+   "id": "n08",
+   "start": 33.2,
+   "duration": 2.28,
+   "text": "마침내, 사냥터에 도착했습니다."
+  },
+  {
+   "id": "n09",
+   "start": 39.1,
+   "duration": 4.59,
+   "text": "그는 문을 열고… 한참 동안 아무것도 하지 않습니다."
+  },
+  {
+   "id": "n10",
+   "start": 44.3,
+   "duration": 4.16,
+   "text": "과학자들도 아직 이 행동의 이유를 밝혀내지 못했습니다."
+  },
+  {
+   "id": "n11",
+   "start": 50.3,
+   "duration": 2.63,
+   "text": "그리고 문을 닫았다가, 다시 열어 봅니다."
+  },
+  {
+   "id": "n12",
+   "start": 53.5,
+   "duration": 3.16,
+   "text": "그사이 새로운 먹이가 생겼을지도 모르니까요."
+  },
+  {
+   "id": "n13",
+   "start": 57.7,
+   "duration": 2.88,
+   "text": "샐러드는, 오늘도 선택받지 못했습니다."
+  },
+  {
+   "id": "n14",
+   "start": 61.7,
+   "duration": 1.33,
+   "text": "사냥 성공입니다."
+  },
+  {
+   "id": "n15",
+   "start": 67,
+   "duration": 1.72,
+   "text": "…들킨 것 같습니다."
+  },
+  {
+   "id": "n16",
+   "start": 69.6,
+   "duration": 3.85,
+   "text": "먹이를 나눠 주려 합니다. 매우 드문 행동입니다."
+  },
+  {
+   "id": "n17",
+   "start": 75.2,
+   "duration": 3.27,
+   "text": "그의 다이어트는… 내일 다시 시작됩니다."
+  }
+ ]
+}

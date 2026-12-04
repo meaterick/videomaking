@@ -33,10 +33,11 @@
   "scripts": {
     "dev": "remotion studio",
     "voice": "python3 scripts/gen_voice.py",
-    "audio": "python3 scripts/gen_audio.py",
+    "audio": "tsx scripts/export_timing.ts && python3 scripts/gen_audio.py",
+    "fonts": "python3 scripts/subset_fonts.py",
     "srt": "tsx scripts/export_srt.ts",
     "motion": "tsx scripts/check_motion.ts",
-    "render": "remotion render NightHunter out/master.mp4 --codec=h264 --crf=18 --audio-bitrate=192k",
+    "render": "remotion render NightHunter out/master.mp4 --codec=h264 --crf=19 --x264-preset=slow --audio-bitrate=192k",
     "thumbnail": "remotion still Thumbnail renders/thumbnail.png",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",

@@ -1,17 +1,7 @@
 import { Audio } from "@remotion/media";
-import { Sequence, staticFile, useVideoConfig } from "remotion";
-import { LINES } from "./timeline";
+import { staticFile } from "remotion";
 
-// Placeholder until the score and effects are generated: narration only.
-export const Soundtrack: React.FC = () => {
-  const { fps } = useVideoConfig();
-  return (
-    <>
-      {LINES.map((l) => (
-        <Sequence key={l.id} from={Math.round(l.start * fps)} layout="none">
-          <Audio src={staticFile(`audio/voice/${l.id}.wav`)} />
-        </Sequence>
-      ))}
-    </>
-  );
-};
+// The whole soundtrack — narration, score, ambience and Foley — is mixed and
+// mastered offline by scripts/gen_audio.py (timed from scripts/timing.json),
+// so the video just plays one file from frame 0.
+export const Soundtrack: React.FC = () => <Audio src={staticFile("audio/soundtrack.mp3")} />;
