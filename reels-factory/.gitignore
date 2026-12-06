@@ -1,0 +1,7 @@
+node_modules
+out
+.cache
+.venv
+__pycache__
+.DS_Store
+public/reels/
