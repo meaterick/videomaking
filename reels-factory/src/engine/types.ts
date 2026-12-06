@@ -126,6 +126,9 @@ export type Overlay = {
   side?: "left" | "right";
   color?: string;
   pane?: "top" | "bottom";
+  /** big text: scale and vertical position (share of the safe area) */
+  size?: number;
+  y?: number;
 };
 
 export type SfxCue = { t: number; name: string; gain: number; auto: boolean };
@@ -152,7 +155,7 @@ export type Timeline = {
   hook: { text: string; sub?: string; t1: number } | null;
   captions: { style: "karaoke" | "box" | "plain"; y: number };
   split: { labels?: [string, string]; colors?: [string, string] } | null;
-  cover: { t: number; title: string };
+  cover: { t: number; title: string; place?: "top" | "middle" | "bottom" };
   end: "hold" | "loop" | "black";
   post: { caption: string; hashtags: string[] } | null;
   warnings: string[];
@@ -162,4 +165,4 @@ export type Timeline = {
 
 /** What voice.py reports back for each line. */
 export type VoiceInfo = Record<string, { file: string; dur: number; words: Word[] }>;
-export type LineRequest = { id: string; who: string; voice: string; speed: number; text: string };
+export type LineRequest = { id: string; who: string; voice: string; speed: number; text: string; show?: string };

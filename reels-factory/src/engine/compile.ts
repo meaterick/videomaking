@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { EXPRESSIONS } from "../character/expressions";
 import { LOOKS, resolveLook } from "../character/looks";
 import { POSES } from "../character/poses";
@@ -73,6 +74,30 @@ const isCoord = (v: unknown): v is V2 | V3 => Array.isArray(v) && v.length >= 2 
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 const SUPPORTED = /^[가-힣ㄱ-ㆎ -~·‘’“”…—–×→←↑↓★☆♡♥♪♫○●　-〿 \n]*$/;
 
+/** Schema errors in words a spec author can act on (zod's defaults are terse and English). */
+function zodMsg(e: z.ZodIssue, raw: unknown): string {
+  const at = e.path.reduce<unknown>((v, k) => (v && typeof v === "object" ? (v as Record<string | number, unknown>)[k] : undefined), raw);
+  if (at === undefined && e.code !== "unrecognized_keys") return "필수 항목이 없습니다 (docs/SPEC.md)";
+  switch (e.code) {
+    case "unrecognized_keys":
+      return `모르는 항목: ${e.keys.join(", ")} — 철자나 위치를 확인하세요 (docs/SPEC.md)`;
+    case "invalid_enum_value":
+      return `"${String(e.received)}"는 쓸 수 없습니다 — 가능: ${e.options.join(", ")}`;
+    case "invalid_type":
+      return `${e.expected} 형식이어야 합니다 (지금: ${e.received})`;
+    case "too_small":
+      return e.type === "array" ? `최소 ${e.minimum}개가 필요합니다` : e.type === "string" ? "비어 있으면 안 됩니다" : `값이 너무 작습니다 (최소 ${e.minimum})`;
+    case "too_big":
+      return e.type === "array" ? `최대 ${e.maximum}개까지입니다` : `값이 너무 큽니다 (최대 ${e.maximum})`;
+    case "invalid_string":
+      return e.path.at(-1) === "id" ? `영문 소문자·숫자·하이픈만 쓸 수 있습니다 (예: office-exit)` : e.message;
+    case "invalid_union":
+      return `형식이 맞지 않습니다 (지금: ${JSON.stringify(at)?.slice(0, 60)}) — docs/SPEC.md의 예를 참고하세요`;
+    default:
+      return e.message;
+  }
+}
+
 // ---------------------------------------------------------------------------
 export function compileReel(raw: unknown, voice: T.VoiceInfo | null = null, opts: { fps?: number } = {}): CompileResult {
   const parsed = ReelSpec.safeParse(raw);
@@ -80,7 +105,7 @@ export function compileReel(raw: unknown, voice: T.VoiceInfo | null = null, opts
     return {
       timeline: null,
       requests: [],
-      issues: parsed.error.issues.map((e) => ({ level: "error" as const, path: fmtPath(e.path), msg: e.message })),
+      issues: parsed.error.issues.map((e) => ({ level: "error" as const, path: fmtPath(e.path), msg: zodMsg(e, raw) })),
     };
   }
   return new Compiler(parsed.data, voice, opts.fps ?? 30).run();
@@ -127,8 +152,10 @@ class Compiler {
   run(): CompileResult {
     const spec = this.spec;
     this.setupSets();
+    // props first (a cast member may sit on a moved chair), except those held by or placed at a cast member
+    this.setupProps("place");
     this.setupCast();
-    this.setupProps();
+    this.setupProps("cast");
     if (this.issues.some((i) => i.level === "error")) return { timeline: null, issues: this.issues, requests: [] };
 
     let t = 0;
@@ -180,18 +207,25 @@ class Compiler {
 
     // ---- cover frame
     let coverT = Math.min(0.6, duration / 2);
+    let coverBeat: T.TBeat | undefined;
     if (spec.cover?.beat !== undefined) {
       const k = typeof spec.cover.beat === "number" ? spec.cover.beat : spec.beats.findIndex((b) => b.id === spec.cover!.beat);
       const b = this.beats[k];
       if (!b) this.err("cover.beat", `커버 비트 "${spec.cover.beat}"를 찾을 수 없습니다 (비트 id 또는 0부터 세는 번호)`);
       else coverT = Math.min(b.t1 - 0.05, b.t0 + (spec.cover.at ?? 0.5));
     }
+    coverBeat = this.beats.find((b) => coverT >= b.t0 && coverT < b.t1) ?? this.beats[0];
 
     // ---- checks
     if (!spec.hook) this.warn("hook", "훅 문구가 없습니다 — 릴스는 첫 1~2초에 시선을 잡아야 합니다");
     if (duration > 45) this.warn("beats", `총 길이 ${duration.toFixed(1)}초 — 릴스는 15~35초가 가장 잘 봅니다`);
     if (duration < 7) this.warn("beats", `총 길이 ${duration.toFixed(1)}초 — 너무 짧습니다`);
     if (spec.hook && spec.hook.dur > duration) this.warn("hook.dur", "훅이 영상보다 깁니다");
+    if (spec.hook) {
+      const h1 = Math.min(spec.hook.dur, duration);
+      const early = this.lines.find((l) => l.t0 < h1 + 0.1 && this.beats.find((b) => l.t0 >= b.t0 && l.t0 < b.t1)?.shots.length === 2);
+      if (early) this.warn("hook", `분할 화면에서는 훅 제목이 가운데(자막 자리)에 떠서, 훅이 끝나기 전에 시작하는 대사 "${early.show}"의 자막이 ${h1}초 뒤에야 나옵니다 — 첫 대사 at을 훅 길이 뒤로 미루거나 hook.dur를 줄이세요`);
+    }
     // a close/medium shot on someone crossing the room: the camera can only pan after them
     this.beats.forEach((b, i) => {
       if (b.speed <= 0) return;
@@ -249,7 +283,8 @@ class Compiler {
       hook: spec.hook ? { text: spec.hook.text, sub: spec.hook.sub, t1: Math.min(spec.hook.dur, duration) } : null,
       captions: { style: spec.captions.style, y: spec.captions.y ?? 1290 },
       split: spec.split ? { labels: spec.split.labels, colors: spec.split.colors } : this.beats.some((b) => b.shots.length > 1) ? {} : null,
-      cover: { t: r3(coverT), title: spec.cover?.title ?? spec.hook?.text ?? spec.title },
+      // a split cover keeps its title on the seam, like the hook
+      cover: { t: r3(coverT), title: spec.cover?.title ?? spec.hook?.text ?? spec.title, place: spec.cover?.place ?? (coverBeat && coverBeat.shots.length > 1 ? "middle" : "top") },
       end: spec.end,
       post: spec.post ? { caption: spec.post.caption, hashtags: spec.post.hashtags } : null,
       warnings: this.issues.filter((i) => i.level === "warning").map((i) => `${i.path}: ${i.msg}`),
@@ -259,7 +294,7 @@ class Compiler {
     for (const l of this.lines) {
       if (seen.has(l.id)) continue;
       seen.add(l.id);
-      requests.push({ id: l.id, who: l.who, voice: l.voice, speed: l.speed, text: l.text });
+      requests.push({ id: l.id, who: l.who, voice: l.voice, speed: l.speed, text: l.text, ...(l.show !== l.text ? { show: l.show.replace(/\n/g, " ") } : {}) });
     }
     return { timeline: tl, issues: this.issues, requests };
   }
@@ -419,9 +454,11 @@ class Compiler {
     }
   }
 
-  setupProps() {
+  setupProps(phase: "place" | "cast") {
     for (const [id, p] of Object.entries(this.spec.props)) {
       const path = `props.${id}`;
+      const needsCast = !!p.held || (typeof p.at === "string" && p.at in this.spec.cast);
+      if (needsCast !== (phase === "cast")) continue;
       const ty = PROP_TYPES[p.type];
       if (!ty) {
         this.err(`${path}.type`, `알 수 없는 소품 "${p.type}"${suggest(p.type, Object.keys(PROP_TYPES))}`);
@@ -966,7 +1003,18 @@ class Compiler {
     }
     if ((x.kind === "label" || x.kind === "thought") && !x.on) this.warn(path, `${x.kind}에는 on(출연자/소품)이 필요합니다`);
     if (["big", "banner", "notify", "chat", "label", "thought"].includes(x.kind) && !x.text) this.err(path, `${x.kind}에는 text가 필요합니다`);
-    this.overlays.push({ kind: x.kind, t0: r3(t0), t1: r3(Math.max(t0 + 0.2, t1)), text: x.text, sub: x.sub, icon: x.icon, on: x.on, from: x.from, side: x.side, color: x.color, pane: x.pane });
+    if ((x.size !== undefined || x.y !== undefined) && x.kind !== "big") this.warn(path, "size와 y는 big에만 적용됩니다");
+    if (x.kind === "big" && x.text && !x.pane) {
+      // the slam settles at 150 px × size per line; keep it inside the safe area (230–1480 px) and 1000 px wide
+      const lines = x.text.split("\n");
+      const em = 150 * (x.size ?? 1);
+      const cy = 230 + 1250 * (x.y ?? 0.42);
+      const half = (lines.length * em * 1.05) / 2 + (x.sub ? 85 : 0) / 2;
+      if (cy - half < 210 || cy + half > 1500) this.warn(path, `big 텍스트가 세이프존 밖으로 나갑니다 (y=${x.y ?? 0.42}, size=${x.size ?? 1}) — y나 size를 줄이세요`);
+      const widest = Math.max(...lines.map((l) => [...l].length));
+      if (widest * em * 0.95 > 1000) this.warn(path, `big 텍스트 한 줄이 화면보다 넓습니다 (${widest}자 × size ${x.size ?? 1}) — 줄을 나누거나 size를 줄이세요`);
+    }
+    this.overlays.push({ kind: x.kind, t0: r3(t0), t1: r3(Math.max(t0 + 0.2, t1)), text: x.text, sub: x.sub, icon: x.icon, on: x.on, from: x.from, side: x.side, color: x.color, pane: x.pane, size: x.size, y: x.y });
     const pop: Record<string, [string, number]> = { sticker: ["pop", 0.55], thought: ["pop-soft", 0.5], notify: ["notify", 0.8], chat: ["msg", 0.7], big: ["hit", 0.7], banner: ["swoosh", 0.5] };
     if (pop[x.kind]) this.sfx.push({ t: r3(t0), name: pop[x.kind][0], gain: pop[x.kind][1], auto: true });
   }

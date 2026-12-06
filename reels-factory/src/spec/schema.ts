@@ -94,6 +94,8 @@ export const TextSpec = z
     side: z.enum(["left", "right"]).optional().describe("chat bubble side"),
     color: z.string().optional(),
     pane: z.enum(["top", "bottom"]).optional().describe("split screen: which pane"),
+    size: z.number().min(0.4).max(3).optional().describe("big: text scale (1 = 150 px)"),
+    y: z.number().min(0).max(1).optional().describe("big: vertical centre, 0 = top of the safe area, 1 = bottom (default 0.42)"),
   })
   .strict();
 
@@ -192,7 +194,15 @@ export const ReelSpec = z
     captions: z.object({ style: z.enum(["karaoke", "box", "plain"]).default("karaoke"), y: z.number().min(900).max(1500).optional() }).strict().default({}),
     split: z.object({ labels: z.tuple([z.string(), z.string()]).optional(), colors: z.tuple([z.string(), z.string()]).optional() }).strict().optional(),
     beats: z.array(BeatSpec).min(1),
-    cover: z.object({ beat: z.union([z.string(), z.number().int()]).optional(), at: z.number().min(0).default(0.5), title: z.string().optional() }).strict().optional(),
+    cover: z
+      .object({
+        beat: z.union([z.string(), z.number().int()]).optional(),
+        at: z.number().min(0).default(0.5),
+        title: z.string().optional(),
+        place: z.enum(["top", "middle", "bottom"]).optional().describe("where the cover title sits, kept off the faces (default: top; middle on a split screen)"),
+      })
+      .strict()
+      .optional(),
     end: z.enum(["hold", "loop", "black"]).default("hold").describe("how the reel ends"),
   })
   .strict();

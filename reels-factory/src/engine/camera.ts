@@ -3,6 +3,7 @@ import { clamp, lerp, noise1, V3 } from "../lib/anim";
 import type { ShotObj } from "../spec/schema";
 import { PROP_TYPES } from "../world/propTypes";
 import { SETS } from "../world/sets";
+import { RIG } from "../character/rig";
 import { approxHead, headingAt, visibleAt } from "./approx";
 import { approxHands, doorAngle, propAt, propFocus } from "./props";
 import type { TBeat, Timeline } from "./types";
@@ -90,6 +91,8 @@ export type ShotPlan = {
   /** a subject that travels: the camera stays put here and pans (lens chosen for the preset framing mid-way) */
   anchor?: V3;
   panFov?: number;
+  /** split screen: added to the preset's head height in frame (the top pane sits under the title and label) */
+  aBias?: number;
 };
 const NO_PLAN: ShotPlan = { extra: 0, heading: {} };
 
@@ -111,7 +114,8 @@ export function shotCam(tl: Timeline, shot: ShotObj, p: Provider, s: number, u: 
   const angle = shot.angle;
 
   const single = (id: string, type: keyof typeof FRAME) => {
-    const F = FRAME[type];
+    const F0 = FRAME[type];
+    const F = { ...F0, a: F0.a + (plan.aBias ?? 0) };
     const head = avgHead(p, id, s);
     const h = plan.heading[id] ?? p.heading(id, s);
     const H = F.H * (narrow ? 1 : 0.82);
@@ -247,7 +251,8 @@ export function shotCam(tl: Timeline, shot: ShotObj, p: Provider, s: number, u: 
       const head = p.head(names[0], s);
       const g = p.gaze(names[0], s);
       const v = sub(g, head);
-      const k = 0.12 / Math.max(0.01, len(v));
+      // just in front of the face: closer in, the lens would sit inside the big toon head
+      const k = (RIG.headR + 0.1) / Math.max(0.01, len(v));
       fov = shot.fov ?? 50;
       pos = [head[0] + v[0] * k, head[1] + 0.03 + hOff, head[2] + v[2] * k];
       target = g;
@@ -312,7 +317,7 @@ export function keepInside(tl: Timeline, c: Cam): Cam {
   return c;
 }
 
-type OBox = { id: string; inv: THREE.Matrix4; lo: V3; hi: V3 };
+type OBox = { id: string; inv: THREE.Matrix4; lo: V3; hi: V3; actor?: boolean };
 const OCCLUDER_SKIP = new Set(["rug", "floor-lamp", "keyboard", "papers", "mug", "tiny-item", "phone", "passport", "clipboard", "jar", "plates", "clothes"]);
 const ONE = new THREE.Vector3(1, 1, 1);
 const baseM = (pos: V3, rot: number, scale: number) => new THREE.Matrix4().compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot * D2R), ONE.clone().multiplyScalar(scale));
@@ -344,7 +349,9 @@ function occluders(tl: Timeline, s: number, hands: ReturnType<typeof approxHands
   for (const A of Object.values(tl.actors)) {
     if (!visibleAt(A, s)) continue;
     const h = approxHead(A, s);
-    out.push({ id: A.id, inv: new THREE.Matrix4().makeTranslation(-h[0], 0, -h[2]), lo: [-0.22, 0.1, -0.22], hi: [0.22, h[1] + 0.1, 0.22] });
+    // wide enough for the big toon head (radius RIG.headR)
+    const r = RIG.headR + 0.03;
+    out.push({ id: A.id, inv: new THREE.Matrix4().makeTranslation(-h[0], 0, -h[2]), lo: [-r, 0.1, -r], hi: [r, h[1] + 0.1, r], actor: true });
   }
   return out;
 }
@@ -356,9 +363,9 @@ function blocked(boxes: OBox[], a: V3, b: V3, ignore: Set<string>): boolean {
     const A = new THREE.Vector3(...a).applyMatrix4(o.inv).toArray() as V3;
     const B = new THREE.Vector3(...b).applyMatrix4(o.inv).toArray() as V3;
     const { lo, hi } = o;
-    // furniture the subject is sitting in or standing at is not in the way
+    // furniture the subject is sitting in or standing at is not in the way (a person standing next to them still is)
     const m = 0.35;
-    if (B[0] > lo[0] - m && B[0] < hi[0] + m && B[2] > lo[2] - m && B[2] < hi[2] + m && B[1] < hi[1] + 0.6) continue;
+    if (!o.actor && B[0] > lo[0] - m && B[0] < hi[0] + m && B[2] > lo[2] - m && B[2] < hi[2] + m && B[1] < hi[1] + 0.6) continue;
     let t0 = 0.02;
     let t1 = 0.94; // ignore the last bit next to the subject
     let hit = true;
@@ -435,7 +442,7 @@ export function planShot(tl: Timeline, b: TBeat, pane: number, aspect: number, d
   const hands = approxHands(tl);
   const boxes = ss.map((s) => occluders(tl, s, hands));
   const names = (shot.on ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-  const plan: ShotPlan = { extra: 0, heading: {} };
+  const plan: ShotPlan = { extra: 0, heading: {}, aBias: b.shots.length > 1 && pane === 0 ? 0.2 : 0 };
   for (const id of names) {
     if (!tl.actors[id]) continue;
     let sx = 0;
@@ -541,6 +548,21 @@ export function planShot(tl: Timeline, b: TBeat, pane: number, aspect: number, d
             n++;
             parts[1]++;
           }
+        // someone else's head half across a face: test the sides of each face too (against people only)
+        const people = boxes[i].filter((o) => o.actor);
+        for (const id of names) {
+          if (!tl.actors[id] || !people.length) continue;
+          const h = ap.head(id, s);
+          const v = sub(h, c.pos);
+          const L = Math.hypot(v[0], v[2]) || 1;
+          for (const k of [-0.2, 0.2]) {
+            const q: V3 = [h[0] - (v[2] / L) * k, h[1], h[2] + (v[0] / L) * k];
+            if (blocked(people, c.pos, q, ignore)) {
+              n += 0.4;
+              parts[1] += 0.4;
+            }
+          }
+        }
         // faces sell the joke: seeing someone from behind costs a little
         for (const id of names) {
           if (!tl.actors[id]) continue;

@@ -95,6 +95,12 @@ def similarity(a: str, b: str) -> float:
     return difflib.SequenceMatcher(a=HANGUL.findall(a), b=HANGUL.findall(b), autojunk=False).ratio()
 
 
+def heard_as(r: dict, heard: str) -> float:
+    """How well the take matches the line. Whisper writes numbers as digits
+    ("오후 5시"), so a caption form (`show`) counts as a correct reading too."""
+    return max(similarity(r["text"], heard), similarity(r["show"], heard) if r.get("show") else 0.0)
+
+
 def transcribe(asr, w: np.ndarray, sr: int):
     segs, _ = asr.transcribe(to16k(w, sr), language="ko", word_timestamps=True, beam_size=5)
     segs = list(segs)
@@ -247,7 +253,7 @@ def main() -> None:
             wav, _ = tts.synthesize(tts_text(text), voice_style=styles[voice], lang="ko", speed=speed, total_steps=STEPS)
             w = trim_silence(np.asarray(wav, dtype=np.float32).ravel(), sr)
             heard, logprob, words = transcribe(asr, w, sr)
-            sim = similarity(text, heard)
+            sim = heard_as(r, heard)
             expr = pitch_spread(to16k(w / (np.abs(w).max() + 1e-9) * 0.9, sr))
             takes.append({"k": k, "w": w, "heard": heard, "logprob": logprob, "sim": sim, "expr": expr, "dur": len(w) / sr, "words": words})
             if sim >= 0.999 and k >= 1 and logprob > -0.25:
@@ -286,6 +292,7 @@ def main() -> None:
     for r in requests:
         lid = r["id"]
         info = json.loads((CACHE / f"{lid}.json").read_text(encoding="utf-8"))
+        info["sim"] = round(heard_as(r, info["heard"]), 3)  # re-score cached takes (e.g. a caption form added later)
         shutil.copyfile(CACHE / f"{lid}.wav", out_dir / f"{lid}.wav")
         result[lid] = {"file": f"voice/{lid}.wav", **info}
     (reel_dir / "voice.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")

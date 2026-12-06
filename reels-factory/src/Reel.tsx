@@ -64,18 +64,34 @@ export const Cover: React.FC<ReelProps> = ({ timeline }) => {
   const ready = useFontsReady();
   if (!timeline) return <AbsoluteFill style={{ background: "#111" }} />;
   const lines = timeline.cover.title.split("\n");
+  // inside the 4:5 grid crop (y 285–1635): under its top edge, on the split seam, or resting on its bottom edge
+  const place = timeline.cover.place ?? "top";
+  const low = place === "bottom";
+  const mid = place === "middle";
+  // one size for every line, small enough that the longest line never wraps (Hangul ≈ 0.9 em, a space ≈ 0.3 em)
+  const em = (l: string) => [...l].reduce((a, ch) => a + (ch === " " ? 0.3 : /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/.test(ch) ? 0.9 : 0.6), 0);
+  const fontSize = Math.floor(Math.min(lines.length > 2 ? 112 : 132, ...lines.map((l) => 940 / Math.max(1, em(l)))));
   return (
     <AbsoluteFill>
       <ReelFrame tl={timeline} t={timeline.cover.t} ready={ready} cover />
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.35) 100%)" }} />
-      <div style={{ position: "absolute", top: 380, left: 50, width: 980, display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <AbsoluteFill
+        style={{
+          background: low
+            ? "linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)"
+            : mid
+              ? "linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.3) 100%)"
+              : "linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.35) 100%)",
+        }}
+      />
+      <div style={{ position: "absolute", ...(low ? { bottom: 400 } : mid ? { top: 960, transform: "translateY(-50%)" } : { top: 380 }), left: 50, width: 980, display: "flex", flexDirection: "column", alignItems: "center" }}>
         {lines.map((l, i) => (
           <div
             key={i}
             style={{
               fontFamily: FONT_TITLE,
-              fontSize: lines.length > 2 ? 112 : 132,
+              fontSize,
               lineHeight: 1.1,
+              whiteSpace: "nowrap",
               textAlign: "center",
               color: i === lines.length - 1 && lines.length > 1 ? "#FFE14D" : "#ffffff",
               WebkitTextStroke: "24px #111",

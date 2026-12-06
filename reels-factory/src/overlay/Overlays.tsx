@@ -60,39 +60,82 @@ const paneCenterY = (panes: Pane[], pane: "top" | "bottom" | undefined, frac: nu
 // ---------------------------------------------------------------- captions
 type Page = { words: Word[]; rows: Word[][] };
 const clen = (s: string) => [...s.replace(/\s/g, "")].length;
-export function paginate(words: Word[], maxRow = 11, maxRows = 2): Page[] {
-  const pages: Page[] = [];
-  let rows: Word[][] = [[]];
-  let n = 0;
-  const flush = () => {
-    const rs = rows.filter((r) => r.length);
-    if (rs.length) pages.push({ words: rs.flat(), rows: rs });
-    rows = [[]];
-    n = 0;
-  };
-  for (const w of words) {
-    const L = clen(w.text);
-    if (n > 0 && n + L > maxRow) {
-      if (rows.length >= maxRows) flush();
-      else {
-        rows.push([]);
-        n = 0;
-      }
-    }
-    rows[rows.length - 1].push(w);
-    n += L + 0.5;
-    if (/[.?!…~]$/.test(w.text) && rows.flat().length >= 2 && (rows.length > 1 || n > 6)) flush();
+const rowLen = (r: Word[]) => r.reduce((a, w) => a + clen(w.text), 0) + 0.5 * Math.max(0, r.length - 1);
+// Korean words that lean on the next word (adverbs, determiners) or on the one before (bound nouns, counters):
+// a break between them reads badly ("몇 / 시", "27개 / 중", "꿈쩍 안 / 하던")
+const LEANS_NEXT = new Set("안 못 좀 잘 꼭 더 또 다 왜 이 그 저 한 두 세 네 몇 첫 새 온 딴 제 내 너 내가 제가 이런 그런 저런 무슨 어떤 아주 너무 진짜 정말 막 딱 곧 늘".split(" "));
+const LEANS_BACK = new Set("시 중 개 번 분 초 것 수 때 데 뿐 만 쯤 등 명 살 년 월 일 층 원 잔 권 장 대 채 곳 만에 동안 정도 때문에 뒤에 후에 전에 전 후 뒤 앞 같이 같은 처럼 거".split(" "));
+const SENT_END = /[.?!…~]['"’”]?$/;
+const PUNCT_END = /[,，.?!…~]['"’”]?$/;
+// particles and clause endings close a phrase: a natural place to break
+const PHRASE_END = /(은|는|이|가|을|를|에|에서|로|으로|도|고|서|면|지만|는데|니까|며|게|께|한테|부터|까지|처럼|보다|요)$/;
+const bare = (w: string) => w.replace(/[,，.?!…~'"‘’“”]/g, "");
+const breakCost = (a: string, b: string) => (PUNCT_END.test(a) ? -1.5 : PHRASE_END.test(bare(a)) ? -1 : 0) + (LEANS_NEXT.has(bare(a)) ? 2 : 0) + (LEANS_BACK.has(bare(b)) ? 2 : 0);
+
+/** One page of at most two rows: an even split at the most natural break. */
+function layoutPage(ws: Word[], maxRow: number): { cost: number; rows: Word[][] } | null {
+  if (rowLen(ws) <= maxRow) return { cost: 0, rows: [ws] };
+  let best: { cost: number; rows: Word[][] } | null = null;
+  for (let i = 1; i < ws.length; i++) {
+    const a = ws.slice(0, i);
+    const b = ws.slice(i);
+    const la = rowLen(a);
+    const lb = rowLen(b);
+    if (la > maxRow || lb > maxRow) continue;
+    // a slightly longer bottom row reads better; a lone short word on a row does not
+    const cost = (la > lb ? 0.3 : 0) + Math.abs(la - lb) * 0.2 + breakCost(a[a.length - 1].text, b[0].text) + (Math.min(la, lb) <= 3 ? 2.5 : 0);
+    if (!best || cost < best.cost) best = { cost, rows: [a, b] };
   }
-  flush();
-  return pages;
+  return best;
 }
 
-const Captions: React.FC<{ tl: Timeline; t: number }> = ({ tl, t }) => {
+/**
+ * Split a spoken line into caption pages of at most two rows: as few pages as reads well, each new sentence
+ * on a fresh page (no reading ahead of the voice), no fragment left alone, and breaks between phrases.
+ */
+export function paginate(words: Word[], maxRow = 11): Page[] {
+  const n = words.length;
+  const memo = new Map<number, { cost: number; pages: Page[] }>();
+  const solve = (i: number): { cost: number; pages: Page[] } => {
+    if (i === n) return { cost: 0, pages: [] };
+    const hit = memo.get(i);
+    if (hit) return hit;
+    let best: { cost: number; pages: Page[] } = { cost: Infinity, pages: [] };
+    for (let j = i + 1; j <= n; j++) {
+      const ws = words.slice(i, j);
+      const L = rowLen(ws);
+      if (j > i + 1 && L > 2 * maxRow + 2) break;
+      // a single word too long for a row still gets its own page
+      const lay = layoutPage(ws, maxRow) ?? (ws.length === 1 ? { cost: 5, rows: [ws] } : null);
+      if (!lay) continue;
+      let c = 6 + lay.cost;
+      const last = ws[ws.length - 1].text;
+      const fromSentence = i === 0 || SENT_END.test(words[i - 1].text);
+      if (L <= 3 && n > 1 && !(fromSentence && SENT_END.test(last))) c += 8;
+      if (j < n) {
+        if (SENT_END.test(last) && L > 5) c -= 7;
+        else if (PUNCT_END.test(last)) c -= 3;
+        else if (PHRASE_END.test(bare(last))) c -= 1;
+        if (LEANS_NEXT.has(bare(last))) c += 3;
+        if (LEANS_BACK.has(bare(words[j].text))) c += 3;
+      }
+      const rest = solve(j);
+      if (c + rest.cost < best.cost) best = { cost: c + rest.cost, pages: [{ words: ws, rows: lay.rows }, ...rest.pages] };
+    }
+    memo.set(i, best);
+    return best;
+  };
+  return solve(0).pages;
+}
+
+const Captions: React.FC<{ tl: Timeline; t: number; split: boolean }> = ({ tl, t, split }) => {
+  // split screen: the hook title owns the seam until it clears
+  if (split && tl.hook && t < tl.hook.t1 + 0.15) return null;
   const lines = tl.lines.filter((l) => l.caption && l.words.length);
   let cur: TLine | undefined;
   for (const l of lines) if (l.t0 - 0.06 <= t && t <= l.t1 + 0.4) cur = !cur || l.t0 > cur.t0 ? l : cur;
   if (!cur) return null;
-  const pages = paginate(cur.words);
+  const pages = paginate(cur.words, split ? 10 : 11);
   let pi = 0;
   pages.forEach((p, i) => {
     if (p.words[0].t0 - 0.04 <= t) pi = i;
@@ -101,12 +144,13 @@ const Captions: React.FC<{ tl: Timeline; t: number }> = ({ tl, t }) => {
   const pageT0 = Math.max(cur.t0, page.words[0].t0 - 0.04);
   const speakers = new Set(tl.lines.filter((l) => l.who !== "narrator").map((l) => l.who));
   const showName = cur.who !== "narrator" && speakers.size >= 2;
-  const box = tl.captions.style === "box";
+  // on a split screen the captions sit on the seam between the panes: a box keeps them off both pictures
+  const box = tl.captions.style === "box" || split;
   const karaoke = tl.captions.style === "karaoke";
   const s = popScale(t, pageT0, 0.16, 0.82);
   const narr = cur.who === "narrator";
   return (
-    <div style={{ position: "absolute", left: 110, width: 820, top: tl.captions.y, transform: `translateY(-50%) scale(${s})`, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+    <div style={{ position: "absolute", left: 110, width: 820, top: split ? 960 : tl.captions.y, transform: `translateY(-50%) scale(${s})`, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
       {showName && (
         <div style={{ fontFamily: FONT_CARD, fontSize: 40, padding: "4px 22px", borderRadius: 30, background: cur.color, color: lum(cur.color) > 0.6 ? "#151515" : "#ffffff", border: "4px solid #111", marginBottom: 4 }}>{cur.speaker}</div>
       )}
@@ -142,7 +186,7 @@ const Captions: React.FC<{ tl: Timeline; t: number }> = ({ tl, t }) => {
 };
 
 // ---------------------------------------------------------------- hook
-const Hook: React.FC<{ tl: Timeline; t: number; hideHeader: boolean }> = ({ tl, t, hideHeader }) => {
+const Hook: React.FC<{ tl: Timeline; t: number; hideHeader: boolean; split: boolean }> = ({ tl, t, hideHeader, split }) => {
   const h = tl.hook;
   if (!h) return null;
   const big = t < h.t1 + 0.2;
@@ -153,7 +197,7 @@ const Hook: React.FC<{ tl: Timeline; t: number; hideHeader: boolean }> = ({ tl, 
   return (
     <>
       {big && (
-        <div style={{ position: "absolute", top: 250, left: 60, width: 960, display: "flex", flexDirection: "column", alignItems: "center", opacity: 1 - out, transform: `scale(${k * (1 - 0.15 * out)}) translateY(${-60 * out}px) rotate(${-2 * (1 - clamp(t / 0.34))}deg)`, transformOrigin: "50% 0%" }}>
+        <div style={{ position: "absolute", top: split ? 960 : 250, left: 60, width: 960, display: "flex", flexDirection: "column", alignItems: "center", opacity: 1 - out, transform: `${split ? "translateY(-50%) " : ""}scale(${k * (1 - 0.15 * out)}) translateY(${-60 * out}px) rotate(${-2 * (1 - clamp(t / 0.34))}deg)`, transformOrigin: split ? "50% 50%" : "50% 0%" }}>
           {lines.map((l, i) => (
             <div key={i} style={{ fontFamily: FONT_TITLE, fontSize: lines.length > 2 ? 88 : 104, lineHeight: 1.12, color: i === lines.length - 1 && lines.length > 1 ? "#FFE14D" : "#ffffff", textAlign: "center", ...STROKE(20) }}>
               {l}
@@ -279,11 +323,12 @@ const Big: React.FC<{ o: Overlay; t: number; panes: Pane[] }> = ({ o, t, panes }
   const k = clamp((t - o.t0) / 0.2);
   const s = 1.9 - 0.9 * easeOutBack(k);
   const shake = t - o.t0 < 0.35 ? Math.sin(t * 90) * 8 * (1 - (t - o.t0) / 0.35) : 0;
-  const y = paneCenterY(panes, o.pane, 0.42);
+  const y = paneCenterY(panes, o.pane, o.y ?? 0.42);
   const c = o.color ?? "#FFE14D";
+  const k1 = o.size ?? 1;
   return (
     <div style={{ position: "absolute", left: 40, width: 1000, top: y, transform: `translate(${shake}px, -50%) scale(${s}) rotate(-3deg)`, opacity: clamp(k * 3) * clamp((o.t1 - t) / 0.15), display: "flex", flexDirection: "column", alignItems: "center" }}>
-      <div style={{ fontFamily: FONT_TITLE, fontSize: 150, lineHeight: 1.05, color: c, textAlign: "center", whiteSpace: "pre-line", ...STROKE(24) }}>{o.text}</div>
+      <div style={{ fontFamily: FONT_TITLE, fontSize: 150 * k1, lineHeight: 1.05, color: c, textAlign: "center", whiteSpace: "pre-line", ...STROKE(Math.round(24 * Math.sqrt(k1))) }}>{o.text}</div>
       {o.sub && <div style={{ fontFamily: FONT_BODY, fontSize: 60, color: "#fff", marginTop: 10, ...STROKE(12) }}>{o.sub}</div>}
     </div>
   );
@@ -310,21 +355,21 @@ const Notify: React.FC<{ o: Overlay; t: number; panes: Pane[] }> = ({ o, t, pane
   return (
     <div style={{ position: "absolute", left: 70, width: 870, top, transform: `translateY(${(1 - kin) * -420 - kout * 420}px)`, background: "rgba(250,250,252,0.96)", borderRadius: 38, padding: "22px 26px", display: "flex", gap: 22, alignItems: "center", boxShadow: "0 18px 40px rgba(0,0,0,0.35)" }}>
       <div style={{ width: 96, height: 96, borderRadius: 24, background: c, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_TITLE, fontSize: 52, color: "#fff" }}>{(o.from ?? "알")[0]}</div>
-      <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+      <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
         <div style={{ display: "flex", gap: 14, alignItems: "baseline" }}>
           <span style={{ fontFamily: FONT_CARD, fontSize: 42, color: "#111" }}>{o.from ?? "알림"}</span>
           <span style={{ fontFamily: FONT_CARD, fontSize: 32, color: "#8a8a92" }}>지금</span>
         </div>
-        <div style={{ fontFamily: FONT_CARD, fontSize: 46, color: "#222", lineHeight: 1.2, whiteSpace: "pre-line" }}>{o.text}</div>
+        <div style={{ fontFamily: FONT_CARD, fontSize: 46, color: "#222", lineHeight: 1.2, whiteSpace: "pre-line", wordBreak: "keep-all" }}>{o.text}</div>
       </div>
     </div>
   );
 };
 
-const Chats: React.FC<{ list: Overlay[]; t: number }> = ({ list, t }) => {
+const Chats: React.FC<{ list: Overlay[]; t: number; split: boolean }> = ({ list, t, split }) => {
   const shown = list.slice(-4);
   return (
-    <div style={{ position: "absolute", left: 90, width: 860, top: 560, display: "flex", flexDirection: "column", gap: 22 }}>
+    <div style={{ position: "absolute", left: 90, width: 860, top: split ? 960 : 560, transform: split ? "translateY(-50%)" : undefined, display: "flex", flexDirection: "column", gap: 22 }}>
       {shown.map((o, i) => {
         const right = o.side === "right";
         const s = popScale(t, o.t0, 0.25, 0.5) * clamp((o.t1 - t) / 0.15);
@@ -348,7 +393,7 @@ const SplitChrome: React.FC<{ tl: Timeline }> = ({ tl }) => {
     <>
       <div style={{ position: "absolute", left: 0, top: 955, width: W, height: 10, background: "#fff", boxShadow: "0 0 18px rgba(0,0,0,0.6)" }} />
       {labels?.map((l, i) => (
-        <div key={i} style={{ position: "absolute", left: 60, top: i === 0 ? 300 : 990, fontFamily: FONT_TITLE, fontSize: 64, color: "#fff", background: colors[i], border: "6px solid #111", borderRadius: 24, padding: "6px 26px", boxShadow: "0 8px 0 rgba(0,0,0,0.35)" }}>
+        <div key={i} style={{ position: "absolute", left: 40, top: i === 0 ? 300 : 1100, fontFamily: FONT_TITLE, fontSize: 56, color: "#fff", background: colors[i], border: "6px solid #111", borderRadius: 24, padding: "4px 22px", boxShadow: "0 8px 0 rgba(0,0,0,0.35)" }}>
           {l}
         </div>
       ))}
@@ -479,10 +524,10 @@ export const Overlays: React.FC<{ tl: Timeline; t: number; fr: Frame; panes: Pan
             return null;
         }
       })}
-      {chats.length > 0 && <Chats list={chats} t={t} />}
+      {chats.length > 0 && <Chats list={chats} t={t} split={panes.length > 1} />}
       {b.card && !cover && <Card b={b} t={t} />}
-      {!cover && <Hook tl={tl} t={t} hideHeader={!!fullCard || t > tl.duration - 0.4} />}
-      {!cover && !fullCard && <Captions tl={tl} t={t} />}
+      {!cover && <Hook tl={tl} t={t} hideHeader={!!fullCard || t > tl.duration - 0.4} split={panes.length > 1} />}
+      {!cover && !fullCard && <Captions tl={tl} t={t} split={panes.length > 1} />}
     </AbsoluteFill>
   );
 };
