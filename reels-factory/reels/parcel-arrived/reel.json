@@ -1,0 +1,109 @@
+{
+  "id": "parcel-arrived",
+  "title": "택배 알림 반응 속도",
+  "hook": { "text": "엄마 말은 안 들려도\n택배 알림은 들린다", "dur": 2.2 },
+  "set": { "preset": "living", "time": "day" },
+  "narrator": { "voice": "F3" },
+  "music": { "style": "upbeat-pop" },
+  "cast": {
+    "me": { "look": "son", "voice": "M1", "name": "나", "at": "center", "sit": "sofa#1", "pose": "sit-phone", "face": "bored" },
+    "mom": { "look": "mom", "voice": "F4", "name": "엄마", "at": [-2.4, 2.0], "hidden": true }
+  },
+  "props": {
+    "phone": { "type": "phone", "held": "me", "state": { "screen": "feed" } },
+    "box": { "type": "box", "at": "door-out", "offset": [-0.5, 0, 0], "scale": 1.45, "text": "취급주의" },
+    "tiny": { "type": "tiny-item", "at": [1.0, 0.03, 1.4], "hidden": true }
+  },
+  "beats": [
+    {
+      "id": "ignore",
+      "shot": "medium:me",
+      "say": [
+        { "who": "mom", "text": "아들! 밥 먹으라니까!", "at": 0.3 },
+        { "who": "narrator", "text": "엄마가 불러도 꿈쩍 안 하던 그가," }
+      ],
+      "do": [{ "who": "me", "gesture": "scroll", "dur": 4.0 }],
+      "text": [{ "kind": "sticker", "on": "me", "icon": "dots", "at": 1.6 }]
+    },
+    {
+      "id": "ping",
+      "shot": "close:me+crash",
+      "music": "hit",
+      "do": [
+        { "prop": "phone", "set": { "screen": "notify" } },
+        { "who": "me", "at": 0.1, "gesture": "double-take" },
+        { "who": "me", "at": 0.35, "face": "shock" },
+        { "who": "me", "at": 0.9, "face": "excited" }
+      ],
+      "text": [
+        { "kind": "notify", "from": "택배", "text": "고객님의 택배가 문 앞에 도착했습니다", "at": 0.0 }
+      ],
+      "sfx": ["vibrate@0"],
+      "dur": 1.8
+    },
+    {
+      "id": "dash",
+      "shot": { "type": "full", "on": "me", "angle": -75, "fov": 55 },
+      "cut": "whip",
+      "say": { "who": "narrator", "text": "택배 알림엔 영 점 이 초 만에 반응한다.", "show": "택배 알림엔 0.2초 만에 반응한다.", "at": 0.2 },
+      "do": [
+        { "who": "me", "run": "door", "face_to": 90 },
+        { "prop": "door", "at": 1.5, "set": { "open": 1 }, "dur": 0.5 },
+        { "who": "me", "at": 1.6, "grab": "box" }
+      ],
+      "fx": ["speedlines"]
+    },
+    {
+      "id": "carry",
+      "shot": { "type": "fixed", "pos": [-1.0, 1.45, 2.2], "target": [1.6, 1.1, 0.4] },
+      "say": { "who": "me", "text": "와, 뭔데 이렇게 커?", "at": 0.4 },
+      "do": [
+        { "who": "me", "face": "dreamy" },
+        { "who": "me", "walk": [1.0, 0.8], "face_to": 0 },
+        { "who": "me", "put": { "prop": "box", "on": [1.0, 1.4] } }
+      ]
+    },
+    {
+      "id": "open",
+      "shot": "medium:me+push",
+      "music": "tense",
+      "do": [
+        { "who": "me", "pose": "peek", "face": "excited", "look": "box" },
+        { "prop": "box", "at": 0.3, "set": { "open": 1 }, "dur": 0.6 },
+        { "prop": "tiny", "at": 0.3, "show": true }
+      ],
+      "sfx": ["heartbeat@0.2"],
+      "dur": 1.9
+    },
+    {
+      "id": "reveal",
+      "shot": { "type": "fixed", "pos": [1.0, 2.45, 2.25], "target": [1.0, 0.12, 1.4], "fov": 44 },
+      "music": "stop",
+      "do": [{ "who": "me", "look": "tiny" }],
+      "text": [{ "kind": "sticker", "on": "tiny", "icon": "dots", "at": 0.45 }],
+      "sfx": ["boing@0.25"],
+      "dur": 1.6
+    },
+    {
+      "id": "react",
+      "shot": "close:me",
+      "do": [{ "who": "me", "pose": "slump", "face": "dead", "look": "camera", "fade": 0.25 }],
+      "sfx": ["wind@0.1"],
+      "dur": 1.1
+    },
+    {
+      "id": "punch",
+      "shot": "medium:me+crash",
+      "speed": 0,
+      "fx": ["freeze"],
+      "sfx": ["record-scratch", "sad-trombone@1.9"],
+      "say": { "who": "narrator", "text": "주문한 건, 이어폰 고무 팁 하나였다.", "at": 0.5 },
+      "text": [{ "kind": "big", "text": "과대포장", "at": 0.3, "y": 0.62 }]
+    }
+  ],
+  "cover": { "beat": "ping", "at": 1.2, "place": "bottom" },
+  "post": {
+    "caption": "엄마가 부를 땐 안 들리는데 택배 알림은 0.2초 만에 들림. 근데 상자가 왜 이렇게 커…",
+    "hashtags": ["택배", "과대포장", "공감", "자취생", "일상", "쇼핑", "릴스", "웃긴영상"]
+  }
+}

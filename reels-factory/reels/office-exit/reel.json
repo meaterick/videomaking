@@ -1,0 +1,106 @@
+{
+  "id": "office-exit",
+  "title": "퇴근 1분 전 직장인의 뇌",
+  "hook": { "text": "퇴근 1분 전\n직장인의 뇌", "dur": 2.4 },
+  "set": { "preset": "office", "time": "evening" },
+  "narrator": { "voice": "M2" },
+  "music": { "style": "office-groove" },
+  "cast": {
+    "me": { "look": "worker", "voice": "M1", "name": "김대리", "at": "desk-front", "sit": "chair", "pose": "type", "face": "tired" },
+    "boss": { "look": "boss", "voice": "M4", "name": "부장님", "at": "door-out", "hidden": true }
+  },
+  "props": {
+    "bag": { "type": "bag", "on": "desk", "offset": [0.55, 0, 0.05], "rot": -15 },
+    "clock": { "type": "wall-clock", "state": { "time": "17:59:02" } }
+  },
+  "beats": [
+    {
+      "id": "intro",
+      "shot": "wide",
+      "say": { "who": "narrator", "text": "오후 다섯 시 오십구 분.", "show": "오후 5시 59분." },
+      "do": [{ "who": "me", "gesture": "type", "dur": 2.4 }],
+      "text": [{ "kind": "label", "on": "me", "text": "김대리", "sub": "3년차", "at": 0.4 }],
+      "sfx": ["typing@0.2"],
+      "dur": 2.6
+    },
+    {
+      "id": "brain",
+      "shot": "close:me+push",
+      "say": { "who": "narrator", "text": "몸은 회사에 있지만, 뇌는 이미 집에 가 있다." },
+      "do": [
+        { "who": "me", "gesture": "type", "dur": 1.2 },
+        { "who": "me", "at": 0.5, "eyes": "clock" },
+        { "who": "me", "at": 1.4, "face": "dreamy", "fade": 0.4 }
+      ],
+      "text": [{ "kind": "thought", "on": "me", "text": "치킨… 침대… 넷플릭스…", "at": 1.5 }]
+    },
+    {
+      "id": "bag",
+      "shot": "insert:bag+push",
+      "say": { "who": "narrator", "text": "가방은 한 시간 전에 이미 싸 뒀다." },
+      "text": [{ "kind": "sticker", "on": "bag", "icon": "sparkle", "at": 0.6 }]
+    },
+    {
+      "id": "countdown",
+      "shot": { "type": "insert", "on": "clock", "move": "push", "dist": 1.5 },
+      "music": "tense",
+      "do": [{ "prop": "clock", "set": { "time": "17:59:58" } }],
+      "text": [
+        { "kind": "big", "text": "3", "at": 0.0, "dur": 0.5, "size": 1.8, "y": 0.2 },
+        { "kind": "big", "text": "2", "at": 0.55, "dur": 0.5, "size": 1.8, "y": 0.2 },
+        { "kind": "big", "text": "1", "at": 1.1, "dur": 0.5, "size": 1.8, "y": 0.2 }
+      ],
+      "sfx": ["clock-tick@0", "clock-tick@0.55", "clock-tick@1.1", "clock-ding@1.65"],
+      "dur": 2.0
+    },
+    {
+      "id": "go",
+      "shot": "medium:me+crash",
+      "music": "resume",
+      "say": { "who": "me", "text": "칼퇴다!", "at": 0.35 },
+      "do": [
+        { "who": "me", "face": "excited" },
+        { "who": "me", "stand": true },
+        { "who": "me", "grab": "bag" }
+      ],
+      "fx": ["speedlines"],
+      "text": [{ "kind": "sticker", "on": "me", "icon": "sparkle", "at": 0.3 }]
+    },
+    {
+      "id": "run",
+      "shot": { "type": "full", "on": "me", "angle": -45, "fov": 55 },
+      "cut": "whip",
+      "do": [{ "who": "me", "run": [2.0, 1.25], "face_to": 90 }],
+      "fx": ["speedlines"]
+    },
+    {
+      "id": "boss",
+      "shot": { "type": "two", "on": "me,boss", "angle": -50, "fov": 55 },
+      "music": "tense",
+      "do": [
+        { "who": "boss", "show": true },
+        { "prop": "door", "set": { "open": 1 }, "dur": 0.5 },
+        { "who": "boss", "at": 0.3, "walk": "door" },
+        { "who": "me", "at": 0.4, "face": "shock", "look": "boss" },
+        { "who": "boss", "at": 1.0, "face": "smug" },
+        { "who": "me", "at": 2.3, "face_to": 0, "look": "camera", "face": "dead", "fade": 0.25 }
+      ],
+      "say": { "who": "boss", "text": "어, 김대리. 잠깐 얘기 좀 할까?", "at": 0.9 },
+      "sfx": ["gulp@2.3"]
+    },
+    {
+      "id": "punch",
+      "shot": { "type": "medium", "on": "me", "angle": -38, "move": "crash" },
+      "speed": 0,
+      "fx": ["freeze"],
+      "sfx": ["record-scratch"],
+      "say": { "who": "narrator", "text": "그날, 김대리는 퇴근하지 못했다.", "at": 0.5 },
+      "text": [{ "kind": "big", "text": "퇴근 실패", "at": 0.3, "y": 0.55 }]
+    }
+  ],
+  "cover": { "beat": "boss", "at": 3.0, "place": "bottom" },
+  "post": {
+    "caption": "칼퇴 1초 전에 들리는 그 말. 직장인이라면 다 안다.",
+    "hashtags": ["직장인", "퇴근", "칼퇴", "직장인공감", "회사생활", "부장님", "공감", "릴스"]
+  }
+}

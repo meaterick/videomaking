@@ -1,0 +1,102 @@
+{
+  "id": "mom-come-here",
+  "title": "엄마의 '잠깐 이리 와 봐'",
+  "hook": { "text": "엄마의\n'잠깐 이리 와 봐'", "dur": 2.2 },
+  "set": { "preset": "kitchen", "time": "day" },
+  "narrator": { "voice": "M2" },
+  "music": { "style": "comedy-pizz", "seed": 7 },
+  "cast": {
+    "me": { "look": "son", "voice": "M3", "name": "아들", "at": "center", "sit": "chair", "pose": "sit-phone", "face": "happy" },
+    "mom": { "look": "mom", "voice": "F4", "name": "엄마", "at": [0.75, -1.5], "facing": 0 }
+  },
+  "props": { "chair": { "type": "chair", "at": [0.15, -0.8], "rot": 0 }, "phone": { "type": "phone", "held": "me", "state": { "screen": "video" } } },
+  "beats": [
+    {
+      "id": "call",
+      "shot": { "type": "medium", "on": "me", "angle": 0 },
+      "say": { "who": "mom", "text": "아들, 잠깐 이리 와 봐.", "at": 0.5 },
+      "do": [{ "who": "me", "look": "phone" }, { "who": "me", "gesture": "scroll", "dur": 1.6 }, { "who": "mom", "at": 0.4, "look": "me" }],
+      "dur": 2.4
+    },
+    {
+      "id": "freeze",
+      "shot": "close:me+crash",
+      "music": "tense",
+      "say": { "who": "narrator", "text": "이 말을 듣는 순간,", "at": 0.35 },
+      "do": [{ "who": "me", "face": "shock", "look": "camera", "fade": 0.1 }],
+      "text": [{ "kind": "sticker", "on": "me", "icon": "!", "at": 0.05 }],
+      "sfx": ["gulp@1.0"]
+    },
+    {
+      "id": "sins",
+      "shot": "close:me+push",
+      "say": { "who": "narrator", "text": "지난 일주일의 죄가 스쳐 간다." },
+      "do": [{ "who": "me", "face": "nervous" }, { "who": "me", "at": 0.3, "eyes": [1.2, 1.4, -0.2] }],
+      "text": [
+        { "kind": "thought", "on": "me", "text": "설거지 안 했나?", "at": 0.2, "dur": 0.95 },
+        { "kind": "thought", "on": "me", "text": "방 청소?", "at": 1.2, "dur": 0.85 },
+        { "kind": "thought", "on": "me", "text": "몰래 시킨 택배?", "at": 2.1 },
+        { "kind": "sticker", "on": "me", "icon": "sweat", "at": 1.0 }
+      ],
+      "sfx": ["clock-ticking@0.2"],
+      "dur": 3.2
+    },
+    {
+      "id": "sneak",
+      "shot": "wide",
+      "do": [
+        { "prop": "phone", "at": 0.2, "show": false },
+        { "who": "me", "sneak": [-0.3, -1.35], "face_to": "mom" },
+        { "who": "mom", "at": 0.2, "grab": "jar" },
+        { "who": "mom", "at": 1.0, "face": "neutral", "look": "me" }
+      ],
+      "sfx": ["heartbeat@0.3"],
+      "speed": 1.5
+    },
+    {
+      "id": "jar",
+      "shot": { "type": "two", "on": "me,mom", "angle": 30 },
+      "music": "resume",
+      "say": { "who": "mom", "text": "이것 좀 열어 줘.", "at": 0.2 },
+      "do": [{ "who": "mom", "give": { "prop": "jar", "to": "me" } }, { "who": "me", "at": 0.9, "face": "relief" }]
+    },
+    {
+      "id": "open",
+      "shot": "medium:me",
+      "say": { "who": "me", "text": "아, 이거면 돼요?", "at": 0.1 },
+      "do": [
+        { "who": "me", "pose": "offer", "fade": 0.3 },
+        { "who": "me", "at": 0.9, "gesture": "twist" },
+        { "prop": "jar", "at": 1.2, "set": { "lid": 1 }, "dur": 0.25 },
+        { "who": "me", "at": 1.5, "face": "proud" }
+      ],
+      "text": [{ "kind": "sticker", "on": "me", "icon": "sparkle", "at": 1.5 }],
+      "music": "hit"
+    },
+    {
+      "id": "dishes",
+      "shot": { "type": "two", "on": "me,mom", "angle": -30, "move": "push" },
+      "music": "tense",
+      "say": { "who": "mom", "text": "온 김에 설거지도 좀 하고.", "at": 0.2 },
+      "do": [
+        { "who": "me", "pose": "idle", "fade": 0.4 },
+        { "who": "mom", "pose": "point", "look": "me", "face": "happy" },
+        { "who": "me", "at": 1.0, "face": "dead", "look": "camera" }
+      ]
+    },
+    {
+      "id": "punch",
+      "shot": "medium:me+crash",
+      "speed": 0,
+      "fx": ["freeze"],
+      "sfx": ["record-scratch"],
+      "say": { "who": "narrator", "text": "엄마의 잠깐은, 절대 잠깐이 아니다.", "show": "엄마의 '잠깐'은, 절대 잠깐이 아니다.", "at": 0.5 },
+      "text": [{ "kind": "big", "text": "탈출 불가", "at": 0.3, "y": 0.62 }]
+    }
+  ],
+  "cover": { "beat": "freeze", "at": 1.0, "place": "bottom" },
+  "post": {
+    "caption": "엄마가 '잠깐 이리 와 봐' 하면 일단 지난 일주일부터 반성하게 됨. 그리고 잠깐은 절대 잠깐이 아님.",
+    "hashtags": ["엄마", "공감", "가족", "현실가족", "설거지", "일상", "릴스", "웃긴영상"]
+  }
+}

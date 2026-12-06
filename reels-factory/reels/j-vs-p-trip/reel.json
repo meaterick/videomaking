@@ -1,0 +1,107 @@
+{
+  "id": "j-vs-p-trip",
+  "title": "여행 전날 J vs P",
+  "hook": { "text": "여행 전날\nJ vs P", "dur": 1.5 },
+  "set": [
+    { "id": "j", "preset": "living", "time": "evening" },
+    { "id": "p", "preset": "living", "time": "evening", "wall": "#eadcf0" }
+  ],
+  "split": { "labels": ["J의 여행 전날", "P의 여행 전날"], "colors": ["#3d7bd9", "#e0567a"] },
+  "narrator": { "voice": "M5" },
+  "music": { "style": "comedy-pizz", "seed": 3 },
+  "cast": {
+    "jj": { "look": "planner", "voice": "M3", "name": "J", "at": "j.center", "facing": 0 },
+    "pp": { "look": "freestyle", "voice": "M1", "name": "P", "at": "p.center", "sit": "p.sofa", "pose": "sit-phone", "face": "bored" }
+  },
+  "props": {
+    "jsuit": { "type": "suitcase", "at": "j.center", "offset": [0.75, 0, -0.15], "rot": -20, "state": { "open": 1, "full": 1 } },
+    "jclip": { "type": "clipboard", "held": "jj.L", "text": "여행 체크리스트\n● 여권\n● 충전기\n● 비상약\n● 알람 5개\n○ 잠자기" },
+    "psuit": { "type": "suitcase", "at": "p.sofa", "offset": [1.05, 0, 1.0], "rot": -25, "state": { "open": 1, "full": 0 } },
+    "pclothes": { "type": "clothes", "at": "p.sofa", "offset": [-0.55, 0, 0.55] },
+    "pphone": { "type": "phone", "held": "pp", "state": { "screen": "video" } }
+  },
+  "beats": [
+    {
+      "id": "intro",
+      "shot": ["medium:jj", "medium:pp"],
+      "say": [
+        { "who": "jj", "text": "체크리스트 스물일곱 개 중에, 스물여섯 개 완료.", "show": "체크리스트 27개 중 26개 완료.", "at": 1.6 },
+        { "who": "pp", "text": "근데 내일 몇 시 비행기더라?" }
+      ],
+      "do": [
+        { "who": "jj", "face": "focused", "look": "jclip" },
+        { "who": "pp", "gesture": "scroll", "dur": 4.6 }
+      ],
+      "text": [{ "kind": "sticker", "on": "pp", "icon": "?", "at": 5.5, "pane": "bottom" }]
+    },
+    {
+      "id": "pack",
+      "shot": ["full:jj", "full:pp"],
+      "do": [
+        { "who": "jj", "look": "jsuit" },
+        { "who": "jj", "at": 0.2, "reach": { "to": "jsuit", "hand": "R", "dur": 1.0 } },
+        { "prop": "jsuit", "at": 0.4, "set": { "open": 0 }, "dur": 0.7 },
+        { "who": "jj", "at": 1.3, "face": "proud", "look": "camera" },
+        { "who": "pp", "at": 0.3, "grab": "pclothes", "hand": "L" },
+        { "who": "pp", "at": 0.3, "throw": { "prop": "pclothes", "to": "psuit" } }
+      ],
+      "say": { "who": "pp", "text": "대충 이 정도면 되겠지.", "at": 2.0 },
+      "text": [{ "kind": "sticker", "on": "jj", "icon": "sparkle", "at": 1.2, "pane": "top" }]
+    },
+    {
+      "id": "night",
+      "shot": ["medium:jj", "medium:pp"],
+      "say": { "who": "jj", "text": "알람 다섯 개, 택시 예약까지. 완벽해.", "show": "알람 5개, 택시 예약까지. 완벽해." },
+      "do": [
+        { "who": "jj", "at": 0.2, "pose": "thumbs-up", "face": "smug" },
+        { "who": "pp", "at": 1.2, "face": "sleepy", "pose": "sit-slouch" }
+      ],
+      "text": [{ "kind": "sticker", "on": "pp", "icon": "zzz", "at": 2.0, "pane": "bottom" }]
+    },
+    {
+      "id": "morning",
+      "card": { "text": "다음 날 아침", "style": "black" },
+      "dur": 1.2,
+      "sfx": ["swoosh"]
+    },
+    {
+      "id": "ready",
+      "shot": ["medium:jj", "close:pp"],
+      "say": { "who": "jj", "text": "출발 세 시간 전. 역시 완벽해.", "show": "출발 3시간 전. 역시 완벽해." },
+      "do": [
+        { "who": "jj", "pose": "proud", "face": "proud" },
+        { "who": "pp", "face": "sleepy" }
+      ],
+      "text": [{ "kind": "sticker", "on": "pp", "icon": "zzz", "pane": "bottom" }]
+    },
+    {
+      "id": "punch",
+      "shot": ["medium:jj", "medium:pp"],
+      "speed": 0,
+      "fx": ["freeze"],
+      "sfx": ["record-scratch"],
+      "say": { "who": "narrator", "text": "참고로, 둘은 같은 비행기를 탄다.", "at": 0.5 },
+      "text": [{ "kind": "big", "text": "같은 비행기", "at": 0.3 }]
+    },
+    {
+      "id": "button",
+      "shot": ["close:jj", "close:pp"],
+      "do": [
+        { "who": "pp", "pose": "sit-phone", "face": "happy" },
+        { "who": "pp", "gesture": "scroll", "dur": 1.0 },
+        { "who": "jj", "at": 0.7, "face": "dead", "pose": "slump", "fade": 0.3 }
+      ],
+      "text": [
+        { "kind": "chat", "from": "P", "text": "나 방금 일어남ㅋㅋ", "side": "left", "at": 0.3, "pane": "top" },
+        { "kind": "sticker", "on": "jj", "icon": "skull", "at": 0.9, "pane": "top" }
+      ],
+      "sfx": ["sad-trombone@0.8"],
+      "dur": 2.8
+    }
+  ],
+  "cover": { "beat": "pack", "at": 1.8 },
+  "post": {
+    "caption": "J랑 P가 같이 여행 가면 생기는 일. 너는 어느 쪽?",
+    "hashtags": ["MBTI", "JvsP", "여행", "여행준비", "계획형", "즉흥형", "공감", "릴스"]
+  }
+}
