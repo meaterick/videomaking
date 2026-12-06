@@ -11,6 +11,17 @@
             "timeout": 90
           }
         ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-reel.sh",
+            "timeout": 60,
+            "statusMessage": "reel.json 검증 중"
+          }
+        ]
       }
     ]
   }

@@ -1,0 +1,8 @@
+# Python side of the reels factory (voice, sound, QA). Install into .venv:
+#   python3 -m venv .venv && .venv/bin/pip install -r scripts/py/requirements.txt
+supertonic>=1.3.1      # on-device Korean TTS (voices M1-M5, F1-F5)
+faster-whisper>=1.0    # word timings for karaoke captions + intelligibility checks
+numpy>=1.24
+scipy>=1.11
+soundfile>=0.12
+pyloudnorm>=0.1        # per-line loudness levelling

@@ -450,8 +450,9 @@ const ScreenFx: React.FC<{ tl: Timeline; b: TBeat; t: number; panes: Pane[]; fr:
 
 // ---------------------------------------------------------------- root
 export const Overlays: React.FC<{ tl: Timeline; t: number; fr: Frame; panes: Pane[]; b: TBeat; cover?: boolean }> = ({ tl, t, fr, panes, b, cover }) => {
-  const live = tl.overlays.filter((o) => t >= o.t0 && t <= o.t1);
-  const card = b.card && t >= b.card.t0 && t <= b.card.t1 ? b.card : undefined;
+  // the cover keeps only stickers: name tags, banners and cards would fight the big title
+  const live = tl.overlays.filter((o) => t >= o.t0 && t <= o.t1 && (!cover || o.kind === "sticker"));
+  const card = !cover && b.card && t >= b.card.t0 && t <= b.card.t1 ? b.card : undefined;
   const fullCard = card && card.style !== "time";
   const chats = live.filter((o) => o.kind === "chat");
   return (
@@ -479,7 +480,7 @@ export const Overlays: React.FC<{ tl: Timeline; t: number; fr: Frame; panes: Pan
         }
       })}
       {chats.length > 0 && <Chats list={chats} t={t} />}
-      {b.card && <Card b={b} t={t} />}
+      {b.card && !cover && <Card b={b} t={t} />}
       {!cover && <Hook tl={tl} t={t} hideHeader={!!fullCard || t > tl.duration - 0.4} />}
       {!cover && !fullCard && <Captions tl={tl} t={t} />}
     </AbsoluteFill>

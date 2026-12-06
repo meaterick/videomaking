@@ -33,7 +33,7 @@
   },
   "scripts": {
     "dev": "remotion studio",
-    "factory": "tsx scripts/factory.ts",
+    "factory": "tsx --no-deprecation scripts/factory.ts",
     "typecheck": "tsc --noEmit -p ."
   }
 }
